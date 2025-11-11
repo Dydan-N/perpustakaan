@@ -1,0 +1,13 @@
+library-system/
+├─ app.py
+├─ database.db        ← akan dibuat otomatis
+├─ requirements.txt
+├─ static/
+│  └─ style.css
+└─ templates/
+   ├─ base.html
+   ├─ index.html
+   ├─ books.html
+   ├─ members.html
+   ├─ borrow.html
+   └─ return.html

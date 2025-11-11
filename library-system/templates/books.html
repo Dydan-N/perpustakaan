@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="text-3xl font-bold text-white mb-6 animate-slide-in">Daftar Buku</h2>
+
+{% if current_user.role == 'admin' %}
+<div class="bg-gray-900 rounded-xl shadow-lg p-6 mb-6 form-container animate-slide-in border border-dark-border">
+  <h3 class="text-xl font-semibold text-white mb-4">Tambah Buku Baru</h3>
+  <form action="{{ url_for('add_book') }}" method="post" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+    <input name="title" placeholder="Judul Buku" class="px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white placeholder-gray-400" required>
+    <input name="author" placeholder="Penulis" class="px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white placeholder-gray-400" required>
+    <input type="number" name="stock" placeholder="Stok" class="px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white placeholder-gray-400" required>
+    <button type="submit" class="bg-gradient-to-r from-gray-700 to-black hover:from-gray-600 hover:to-gray-800 text-white font-bold py-3 px-4 rounded-lg btn-hover">Tambah Buku</button>
+  </form>
+</div>
+{% endif %}
+
+<!-- Filter and Search Section -->
+<div class="bg-gray-900 rounded-xl shadow-lg p-6 mb-6 animate-slide-in border border-dark-border">
+  <h3 class="text-xl font-semibold text-white mb-4">Filter dan Pencarian</h3>
+  <form method="GET" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div>
+      <label for="author" class="block text-sm font-medium text-gray-400 mb-2">Kategori (Penulis)</label>
+      <select name="author" id="author" class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white placeholder-gray-400">
+        <option value="">Semua Penulis</option>
+        {% for author_row in authors %}
+        <option value="{{ author_row.author }}" {% if current_author == author_row.author %}selected{% endif %}>{{ author_row.author }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="search" class="block text-sm font-medium text-gray-400 mb-2">Cari Judul Buku</label>
+      <input type="text" name="search" id="search" placeholder="Masukkan judul buku..." value="{{ current_search }}" class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white placeholder-gray-400">
+    </div>
+    <div class="flex items-end">
+      <button type="submit" class="w-full bg-gradient-to-r from-blue-700 to-blue-800 hover:from-blue-600 hover:to-blue-700 text-white font-bold py-3 px-4 rounded-lg btn-hover">Filter & Cari</button>
+    </div>
+  </form>
+</div>
+
+<div class="bg-gray-900 rounded-xl shadow-lg overflow-hidden animate-slide-in border border-dark-border">
+  <div class="px-6 py-4 border-b border-dark-border">
+    <h3 class="text-xl font-semibold text-white">Daftar Buku Tersedia</h3>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="min-w-full divide-y divide-dark-border">
+      <thead class="bg-gray-800">
+        <tr>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Judul</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Penulis</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Stok</th>
+          {% if current_user.role == 'admin' %}
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Aksi</th>
+          {% endif %}
+        </tr>
+      </thead>
+      <tbody class="bg-gray-900 divide-y divide-dark-border">
+        {% for b in books %}
+        <tr class="table-row-hover">
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ b.title }}</td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ b.author }}</td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm">
+            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+              {% if b.stock > 5 %}bg-green-900 text-green-300
+              {% elif b.stock > 0 %}bg-yellow-900 text-yellow-300
+              {% else %}bg-red-900 text-red-300{% endif %}">
+              {{ b.stock }}
+            </span>
+          </td>
+          {% if current_user.role == 'admin' %}
+          <td class="px-6 py-4 whitespace-nowrap text-sm space-x-2">
+            <a href="{{ url_for('edit_book', id=b.id) }}" class="bg-gradient-to-r from-gray-700 to-gray-800 hover:from-gray-600 hover:to-gray-700 text-white font-medium py-1 px-3 rounded btn-hover">Edit</a>
+            <a href="{{ url_for('delete_book', id=b.id) }}" class="bg-gradient-to-r from-red-800 to-red-900 hover:from-red-700 hover:to-red-800 text-white font-medium py-1 px-3 rounded btn-hover" 
+               onclick="return confirm('Yakin ingin menghapus buku ini?')">Hapus</a>
+          </td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
